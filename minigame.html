@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Doce Generator</title>
+  <style>
+    body {
+      background-color: #fff8e1;
+      font-family: monospace;
+      color: #3e2723;
+      text-align: center;
+      padding: 40px;
+    }
+    .ascii {
+      white-space: pre;
+      font-size: 18px;
+      margin: 20px 0;
+    }
+    button {
+      font-family: monospace;
+      font-size: 16px;
+      padding: 10px;
+      margin: 8px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🍬 Doce Generator 🍬</h1>
+
+  <p>Doces: <span id="candies">0</span></p>
+  <p>Doces por segundo: <span id="cps">1</span></p>
+
+  <button onclick="clickCandy()">🍬 Pegar doce (clique)</button>
+
+  <div class="ascii">
+    (¯`·._.·(¯`·._.· Geração Automática ·._.·´¯)·._.·´¯)
+  </div>
+
+  <div>
+    <button onclick="buyUpgrade('garoto')">Comprar Caixa Garoto (💰 10 doces)</button><br>
+    <button onclick="buyUpgrade('cacau')">Comprar Cacau Show (💰 50 doces)</button><br>
+    <button onclick="buyUpgrade('choco70')">Comprar Chocolate 70% (💰 150 doces)</button><br>
+    <button onclick="buyUpgrade('nestle')">Comprar Nestlé Supremo (💰 500 doces)</button>
+  </div>
+
+  <script>
+    let candies = 0;
+    let candyPerSecond = 1;
+
+    const upgrades = {
+      garoto: { cost: 10, cps: 1, bought: false },
+      cacau: { cost: 50, cps: 5, bought: false },
+      choco70: { cost: 150, cps: 10, bought: false },
+      nestle: { cost: 500, cps: 30, bought: false }
+    };
+
+    function updateUI() {
+      document.getElementById("candies").textContent = Math.floor(candies);
+      document.getElementById("cps").textContent = candyPerSecond;
+    }
+
+    function clickCandy() {
+      candies += 1;
+      updateUI();
+    }
+
+    function buyUpgrade(type) {
+      const upgrade = upgrades[type];
+      if (!upgrade) return;
+
+      if (candies >= upgrade.cost && !upgrade.bought) {
+        candies -= upgrade.cost;
+        candyPerSecond += upgrade.cps;
+        upgrade.bought = true;
+        alert(`Você comprou: ${upgradeName(type)}!`);
+        updateUI();
+        disableButton(type);
+      } else if (upgrade.bought) {
+        alert("Você já comprou esse upgrade.");
+      } else {
+        alert("Doces insuficientes.");
+      }
+    }
+
+    function disableButton(type) {
+      const btnList = document.querySelectorAll("button");
+      btnList.forEach(btn => {
+        if (btn.textContent.toLowerCase().includes(type)) {
+          btn.disabled = true;
+          btn.textContent += " ✅";
+        }
+      });
+    }
+
+    function upgradeName(type) {
+      switch (type) {
+        case 'garoto': return "Caixa de Bombons Garoto";
+        case 'cacau': return "Cacau Show";
+        case 'choco70': return "Chocolate 70%";
+        case 'nestle': return "Nestlé Supremo";
+      }
+    }
+
+    // Loop do jogo
+    setInterval(() => {
+      candies += candyPerSecond;
+      updateUI();
+    }, 1000); // 1 segundo
+
+    updateUI();
+  </script>
+
+</body>
+</html>
